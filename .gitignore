@@ -1,0 +1,5 @@
+﻿# Fichiers locaux : mots de passe de test et sauvegardes volumineuses
+*.local.sql
+*.local.txt
+sauvegarde/
+docs/*.lo1

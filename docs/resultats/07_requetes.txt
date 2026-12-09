@@ -1,0 +1,475 @@
+--------------
+SELECT ag.nom_agence,
+       DATE_FORMAT(f.mois_facture, '%Y-%m') AS mois,
+       COUNT(*)               AS nb_factures,
+       SUM(f.consommation_m3) AS conso_m3,
+       SUM(f.montant_ttc)     AS ca_ttc
+FROM facture f
+JOIN contrat  ct ON ct.id_contrat  = f.id_contrat
+JOIN compteur c  ON c.id_compteur  = ct.id_compteur
+JOIN tournee  t  ON t.id_tournee   = c.id_tournee
+JOIN agence   ag ON ag.id_agence   = t.id_agence
+WHERE f.mois_facture BETWEEN '2026-01-01' AND '2026-03-01'
+GROUP BY ag.nom_agence, mois
+ORDER BY ag.nom_agence, mois
+--------------
+
++----------------------------+---------+-------------+----------+-------------+
+| nom_agence                 | mois    | nb_factures | conso_m3 | ca_ttc      |
++----------------------------+---------+-------------+----------+-------------+
+| Agence Bafoussam Centre    | 2026-01 |        4200 |    63000 | 44181235.00 |
+| Agence Bafoussam Centre    | 2026-02 |        4200 |    71400 | 48476015.00 |
+| Agence Bafoussam Centre    | 2026-03 |        4200 |    63000 | 43480038.00 |
+| Agence Douala Akwa         | 2026-01 |        4200 |    63000 | 31177902.00 |
+| Agence Douala Akwa         | 2026-02 |        4200 |    54600 | 26970762.00 |
+| Agence Douala Akwa         | 2026-03 |        4200 |    63000 | 31177902.00 |
+| Agence Douala Bonamoussadi | 2026-01 |        4200 |    71400 | 35385042.00 |
+| Agence Douala Bonamoussadi | 2026-02 |        4200 |    63000 | 31177902.00 |
+| Agence Douala Bonamoussadi | 2026-03 |        4200 |    71400 | 35385042.00 |
+| Agence Douala Bonanjo      | 2026-01 |        4200 |    58800 | 29074332.00 |
+| Agence Douala Bonanjo      | 2026-02 |        4200 |    67200 | 33281472.00 |
+| Agence Douala Bonanjo      | 2026-03 |        4200 |    79800 | 44682821.54 |
+| Agence Douala Ndokoti      | 2026-01 |        4200 |    67200 | 26407318.00 |
+| Agence Douala Ndokoti      | 2026-02 |        4200 |    75600 | 29825614.00 |
+| Agence Douala Ndokoti      | 2026-03 |        4200 |    67200 | 27064681.00 |
+| Agence Garoua Centre       | 2026-01 |        4200 |    75600 | 46303572.00 |
+| Agence Garoua Centre       | 2026-02 |        4200 |    67200 | 41833491.00 |
+| Agence Garoua Centre       | 2026-03 |        4200 |    75600 | 46303572.00 |
+| Agence Limbé Down Beach    | 2026-01 |        4200 |    50400 | 26707814.00 |
+| Agence Limbé Down Beach    | 2026-02 |        4200 |    58800 | 29337280.00 |
+| Agence Limbé Down Beach    | 2026-03 |        4200 |    50400 | 25130140.00 |
+| Agence Yaoundé Bastos      | 2026-01 |        4200 |    58800 | 23208129.00 |
+| Agence Yaoundé Bastos      | 2026-02 |        4200 |    50400 | 20228075.00 |
+| Agence Yaoundé Bastos      | 2026-03 |        4200 |    58800 | 23208129.00 |
+| Agence Yaoundé Biyem-Assi  | 2026-01 |        4200 |    67200 | 45978023.00 |
+| Agence Yaoundé Biyem-Assi  | 2026-02 |        4200 |    58800 | 41858537.00 |
+| Agence Yaoundé Biyem-Assi  | 2026-03 |        4200 |    67200 | 45978023.00 |
+| Agence Yaoundé Mvog-Mbi    | 2026-01 |        4200 |    54600 | 38659355.00 |
+| Agence Yaoundé Mvog-Mbi    | 2026-02 |        4200 |    63000 | 43480038.00 |
+| Agence Yaoundé Mvog-Mbi    | 2026-03 |        4200 |    54600 | 39535846.00 |
++----------------------------+---------+-------------+----------+-------------+
+30 rows in set
+
+--------------
+SELECT a.numero_abonne, a.nom, a.prenom, cat.libelle AS categorie,
+       SUM(f.consommation_m3) AS conso_2026_m3,
+       SUM(f.montant_ttc)     AS facture_2026_ttc
+FROM facture f
+JOIN contrat ct          ON ct.id_contrat    = f.id_contrat
+JOIN abonne a            ON a.id_abonne      = ct.id_abonne
+JOIN categorie_tarif cat ON cat.id_categorie = a.id_categorie
+WHERE f.mois_facture >= '2026-01-01'
+GROUP BY a.id_abonne, a.numero_abonne, a.nom, a.prenom, cat.libelle
+ORDER BY conso_2026_m3 DESC
+LIMIT 10
+--------------
+
++---------------+-------+--------+------------+---------------+------------------+
+| numero_abonne | nom   | prenom | categorie  | conso_2026_m3 | facture_2026_ttc |
++---------------+-------+--------+------------+---------------+------------------+
+| AB025002      | Abena | Paul   | DOMESTIQUE |           740 |        492514.40 |
+| AB016002      | Abena | Paul   | DOMESTIQUE |           740 |        492514.40 |
+| AB028002      | Abena | Paul   | DOMESTIQUE |           740 |        492514.40 |
+| AB001002      | Abena | Paul   | DOMESTIQUE |           740 |        492514.40 |
+| AB010002      | Abena | Paul   | DOMESTIQUE |           740 |        492514.40 |
+| AB019002      | Abena | Paul   | DOMESTIQUE |           740 |        492514.40 |
+| AB007002      | Abena | Paul   | DOMESTIQUE |           740 |        492514.40 |
+| AB004002      | Abena | Paul   | DOMESTIQUE |           740 |        492514.40 |
+| AB022002      | Abena | Paul   | DOMESTIQUE |           740 |        492514.40 |
+| AB013002      | Abena | Paul   | DOMESTIQUE |           740 |        492514.40 |
++---------------+-------+--------+------------+---------------+------------------+
+10 rows in set
+
+--------------
+SELECT DATE_FORMAT(f.mois_facture, '%Y-%m') AS mois,
+       SUM(f.montant_ttc)                 AS montant_facture,
+       SUM(IFNULL(p.encaisse, 0))         AS montant_encaisse,
+       ROUND(100 * SUM(IFNULL(p.encaisse, 0)) / SUM(f.montant_ttc), 1) AS taux_recouvrement_pct
+FROM facture f
+LEFT JOIN (SELECT id_facture, SUM(montant) AS encaisse
+           FROM paiement GROUP BY id_facture) p ON p.id_facture = f.id_facture
+GROUP BY mois
+ORDER BY mois
+--------------
+
++---------+-----------------+------------------+-----------------------+
+| mois    | montant_facture | montant_encaisse | taux_recouvrement_pct |
++---------+-----------------+------------------+-----------------------+
+| 2026-01 |    347082722.00 |     342383645.02 |                  98.6 |
+| 2026-02 |    346469186.00 |     341785340.53 |                  98.6 |
+| 2026-03 |    361946194.54 |     357256918.74 |                  98.7 |
+| 2026-04 |    347783919.00 |     343082162.25 |                  98.6 |
+| 2026-05 |    346469179.00 |     341787944.91 |                  98.6 |
+| 2026-06 |    344814006.77 |     340177734.49 |                  98.7 |
+| 2026-07 |    335335862.95 |     327662642.57 |                  97.7 |
+| 2026-08 |    335089413.94 |     327740532.11 |                  97.8 |
+| 2026-09 |    333030099.27 |     325693749.89 |                  97.8 |
+| 2026-10 |    326639478.22 |     322223702.13 |                  98.6 |
+| 2026-11 |    323266180.06 |     318879457.54 |                  98.6 |
+| 2026-12 |    328192622.98 |             0.00 |                   0.0 |
++---------+-----------------+------------------+-----------------------+
+12 rows in set
+
+--------------
+SELECT a.numero_abonne, a.nom, a.prenom, a.telephone,
+       COUNT(*)                                  AS nb_impayees,
+       SUM(f.montant_ttc - IFNULL(p.paye, 0))    AS reste_du
+FROM facture f
+JOIN contrat ct ON ct.id_contrat = f.id_contrat
+JOIN abonne a   ON a.id_abonne   = ct.id_abonne
+LEFT JOIN (SELECT id_facture, SUM(montant) AS paye
+           FROM paiement GROUP BY id_facture) p ON p.id_facture = f.id_facture
+WHERE f.statut = 'IMPAYEE'
+GROUP BY a.id_abonne, a.numero_abonne, a.nom, a.prenom, a.telephone
+HAVING COUNT(*) >= 2
+ORDER BY reste_du DESC
+LIMIT 15
+--------------
+
++---------------+---------+--------+-----------+-------------+----------+
+| numero_abonne | nom     | prenom | telephone | nb_impayees | reste_du |
++---------------+---------+--------+-----------+-------------+----------+
+| AB041907      | Tchoupo | Carine | 690041907 |           3 | 31285.23 |
+| AB000207      | Tchoupo | Carine | 690000207 |           3 | 31285.23 |
+| AB000507      | Tchoupo | Carine | 690000507 |           3 | 31285.23 |
+| AB000807      | Tchoupo | Carine | 690000807 |           3 | 31285.23 |
+| AB001107      | Tchoupo | Carine | 690001107 |           3 | 31285.23 |
+| AB001407      | Tchoupo | Carine | 690001407 |           3 | 31285.23 |
+| AB001707      | Tchoupo | Carine | 690001707 |           3 | 31285.23 |
+| AB002007      | Tchoupo | Carine | 690002007 |           3 | 31285.23 |
+| AB002907      | Tchoupo | Carine | 690002907 |           3 | 31285.23 |
+| AB003207      | Tchoupo | Carine | 690003207 |           3 | 31285.23 |
+| AB003507      | Tchoupo | Carine | 690003507 |           3 | 31285.23 |
+| AB003807      | Tchoupo | Carine | 690003807 |           3 | 31285.23 |
+| AB004407      | Tchoupo | Carine | 690004407 |           3 | 31285.23 |
+| AB004707      | Tchoupo | Carine | 690004707 |           3 | 31285.23 |
+| AB005007      | Tchoupo | Carine | 690005007 |           3 | 31285.23 |
++---------------+---------+--------+-----------+-------------+----------+
+15 rows in set
+
+--------------
+SELECT c.numero_serie, t.code_tournee, rl.matricule, rl.nom AS releveur, rl.telephone
+FROM compteur c
+JOIN tournee  t  ON t.id_tournee   = c.id_tournee
+JOIN releveur rl ON rl.id_releveur = t.id_releveur
+WHERE NOT EXISTS (SELECT 1 FROM releve r
+                  WHERE r.id_compteur = c.id_compteur
+                    AND r.mois_releve = '2026-06-01')
+ORDER BY c.numero_serie
+LIMIT 15
+--------------
+
++--------------+--------------+-----------+----------+-----------+
+| numero_serie | code_tournee | matricule | releveur | telephone |
++--------------+--------------+-----------+----------+-----------+
+| CPT-0000003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0001003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0002003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0003003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0004003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0005003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0006003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0007003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0008003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0009003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0010003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0011003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0012003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0013003  | T003         | REL0003   | Tchoupo  | 670000003 |
+| CPT-0014003  | T003         | REL0003   | Tchoupo  | 670000003 |
++--------------+--------------+-----------+----------+-----------+
+15 rows in set
+
+--------------
+SELECT DATE_FORMAT(mois, '%Y-%m')               AS mois,
+       SUM(type_anomalie = 'INDEX_DECROISSANT') AS index_decroissant,
+       SUM(type_anomalie = 'CONSO_EXCESSIVE')   AS conso_excessive,
+       SUM(type_anomalie = 'RELEVE_MANQUANT')   AS releve_manquant,
+       SUM(statut = 'OUVERTE')                  AS encore_ouvertes,
+       COUNT(*)                                 AS total
+FROM anomalie
+GROUP BY mois
+ORDER BY mois
+--------------
+
++---------+-------------------+-----------------+-----------------+-----------------+-------+
+| mois    | index_decroissant | conso_excessive | releve_manquant | encore_ouvertes | total |
++---------+-------------------+-----------------+-----------------+-----------------+-------+
+| 2025-11 |                42 |               0 |               0 |              42 |    42 |
+| 2025-12 |                 0 |              14 |               0 |              14 |    14 |
+| 2026-03 |                 0 |              42 |               0 |               0 |    42 |
+| 2026-06 |                 0 |               0 |              42 |              42 |    42 |
++---------+-------------------+-----------------+-----------------+-----------------+-------+
+4 rows in set, 1 warning
+
+--------------
+SELECT cat.libelle AS categorie,
+       COUNT(*)                         AS nb_factures,
+       ROUND(AVG(f.consommation_m3), 1) AS conso_moyenne_m3,
+       ROUND(AVG(f.montant_ttc), 0)     AS facture_moyenne_ttc,
+       MAX(f.montant_ttc)               AS facture_max_ttc
+FROM facture f
+JOIN contrat ct          ON ct.id_contrat    = f.id_contrat
+JOIN abonne a            ON a.id_abonne      = ct.id_abonne
+JOIN categorie_tarif cat ON cat.id_categorie = a.id_categorie
+WHERE f.mois_facture >= '2026-01-01'
+GROUP BY cat.libelle
+ORDER BY conso_moyenne_m3 DESC
+--------------
+
++----------------+-------------+------------------+---------------------+-----------------+
+| categorie      | nb_factures | conso_moyenne_m3 | facture_moyenne_ttc | facture_max_ttc |
++----------------+-------------+------------------+---------------------+-----------------+
+| ADMINISTRATION |       24706 |             17.0 |               12557 |        15940.74 |
+| PROFESSIONNEL  |       73257 |             15.0 |               13300 |        18102.15 |
+| SOCIAL         |       49451 |             15.0 |                4397 |         6841.97 |
+| DOMESTIQUE     |      344642 |             14.9 |                7469 |       383812.09 |
++----------------+-------------+------------------+---------------------+-----------------+
+4 rows in set
+
+--------------
+SELECT r.mois_releve,
+       r.index_releve,
+       r.index_releve - LAG(r.index_releve) OVER (ORDER BY r.mois_releve) AS conso_m3
+FROM releve r
+JOIN compteur c ON c.id_compteur = r.id_compteur
+WHERE c.numero_serie = 'CPT-0001002'
+  AND r.mois_releve BETWEEN '2025-10-01' AND '2026-06-01'
+ORDER BY r.mois_releve
+--------------
+
++-------------+--------------+----------+
+| mois_releve | index_releve | conso_m3 |
++-------------+--------------+----------+
+| 2025-10-01  |          223 |     NULL |
+| 2025-11-01  |          244 |       21 |
+| 2025-12-01  |          265 |       21 |
+| 2026-01-01  |          280 |       15 |
+| 2026-02-01  |          301 |       21 |
+| 2026-03-01  |          822 |      521 |
+| 2026-04-01  |          843 |       21 |
+| 2026-05-01  |          864 |       21 |
+| 2026-06-01  |          885 |       21 |
++-------------+--------------+----------+
+9 rows in set
+
+--------------
+SELECT rl.matricule, rl.nom, rl.prenom, ag.nom_agence,
+       COUNT(*) AS nb_releves_2026,
+       RANK() OVER (ORDER BY COUNT(*) DESC) AS rang
+FROM releve r
+JOIN releveur rl ON rl.id_releveur = r.id_releveur
+JOIN agence ag   ON ag.id_agence   = rl.id_agence
+WHERE r.mois_releve BETWEEN '2026-01-01' AND '2026-12-01'
+GROUP BY rl.id_releveur, rl.matricule, rl.nom, rl.prenom, ag.nom_agence
+ORDER BY rang, rl.matricule
+LIMIT 10
+--------------
+
++-----------+-----------+----------+----------------------------+-----------------+------+
+| matricule | nom       | prenom   | nom_agence                 | nb_releves_2026 | rang |
++-----------+-----------+----------+----------------------------+-----------------+------+
+| REL0001   | Ngono     | Marie    | Agence Douala Akwa         |            5040 |    1 |
+| REL0002   | Fotso     | Paul     | Agence Douala Bonanjo      |            5040 |    1 |
+| REL0004   | Ewane     | Samuel   | Agence Douala Ndokoti      |            5040 |    1 |
+| REL0005   | Nkoulou   | Brigitte | Agence Yaoundé Bastos      |            5040 |    1 |
+| REL0006   | Abena     | Ibrahim  | Agence Yaoundé Mvog-Mbi    |            5040 |    1 |
+| REL0007   | Djoumessi | Carine   | Agence Yaoundé Biyem-Assi  |            5040 |    1 |
+| REL0008   | Kamga     | Jean     | Agence Bafoussam Centre    |            5040 |    1 |
+| REL0009   | Bello     | Marie    | Agence Garoua Centre       |            5040 |    1 |
+| REL0010   | Mbarga    | Paul     | Agence Limbé Down Beach    |            5040 |    1 |
+| REL0011   | Ngono     | Aïcha    | Agence Douala Akwa         |            5040 |    1 |
++-----------+-----------+----------+----------------------------+-----------------+------+
+10 rows in set
+
+--------------
+SELECT a.numero_abonne, f.id_facture, f.mois_facture, f.consommation_m3,
+       t.numero_tranche,
+       CONCAT(t.borne_min, ' - ', IFNULL(t.borne_max, '...'), ' m3') AS tranche,
+       lf.quantite_m3, lf.prix_unitaire, lf.montant,
+       f.montant_ht, f.montant_tva, f.montant_ttc
+FROM facture f
+JOIN contrat ct         ON ct.id_contrat  = f.id_contrat
+JOIN abonne a           ON a.id_abonne    = ct.id_abonne
+JOIN ligne_facture lf   ON lf.id_facture  = f.id_facture
+JOIN tranche_tarif t    ON t.id_tranche   = lf.id_tranche
+WHERE a.numero_abonne = 'AB001002' AND f.mois_facture = '2026-03-01'
+ORDER BY t.numero_tranche
+--------------
+
++---------------+------------+--------------+-----------------+----------------+-------------+-------------+---------------+-----------+------------+-------------+-------------+
+| numero_abonne | id_facture | mois_facture | consommation_m3 | numero_tranche | tranche     | quantite_m3 | prix_unitaire | montant   | montant_ht | montant_tva | montant_ttc |
++---------------+------------+--------------+-----------------+----------------+-------------+-------------+---------------+-----------+------------+-------------+-------------+
+| AB001002      |     202727 | 2026-03-01   |             521 |              1 | 0 - 10 m3   |          10 |        262.50 |   2625.00 |  321855.00 |    61957.09 |   383812.09 |
+| AB001002      |     202727 | 2026-03-01   |             521 |              2 | 10 - 30 m3  |          20 |        420.00 |   8400.00 |  321855.00 |    61957.09 |   383812.09 |
+| AB001002      |     202727 | 2026-03-01   |             521 |              3 | 30 - ... m3 |         491 |        630.00 | 309330.00 |  321855.00 |    61957.09 |   383812.09 |
++---------------+------------+--------------+-----------------+----------------+-------------+-------------+---------------+-----------+------------+-------------+-------------+
+3 rows in set
+
+--------------
+WITH moyenne AS (
+  SELECT a.id_categorie, AVG(f.montant_ttc) AS moy
+  FROM facture f
+  JOIN contrat ct ON ct.id_contrat = f.id_contrat
+  JOIN abonne a   ON a.id_abonne   = ct.id_abonne
+  WHERE f.mois_facture = '2026-11-01'
+  GROUP BY a.id_categorie
+)
+SELECT cat.libelle AS categorie, ROUND(m.moy, 0) AS moyenne_ttc,
+       COUNT(*) AS nb_factures_au_dessus
+FROM facture f
+JOIN contrat ct          ON ct.id_contrat    = f.id_contrat
+JOIN abonne a            ON a.id_abonne      = ct.id_abonne
+JOIN moyenne m           ON m.id_categorie   = a.id_categorie
+JOIN categorie_tarif cat ON cat.id_categorie = a.id_categorie
+WHERE f.mois_facture = '2026-11-01'
+  AND f.montant_ttc > m.moy
+GROUP BY cat.libelle, m.moy
+ORDER BY cat.libelle
+--------------
+
++----------------+-------------+-----------------------+
+| categorie      | moyenne_ttc | nb_factures_au_dessus |
++----------------+-------------+-----------------------+
+| ADMINISTRATION |       13115 |                  1336 |
+| DOMESTIQUE     |        7420 |                 15160 |
+| PROFESSIONNEL  |       12983 |                  2415 |
+| SOCIAL         |        4359 |                  2016 |
++----------------+-------------+-----------------------+
+4 rows in set
+
+--------------
+SELECT DATE_FORMAT(l.mois_facture, '%Y-%m') AS mois, l.numero_lot,
+       l.nb_factures, l.nb_rejets,
+       ROUND(100 * l.nb_rejets / (l.nb_factures + l.nb_rejets), 2) AS taux_rejet_pct,
+       GROUP_CONCAT(DISTINCT j.motif ORDER BY j.motif SEPARATOR ', ') AS motifs
+FROM lot_facturation l
+JOIN journal_rejet j ON j.id_lot = l.id_lot
+GROUP BY l.id_lot, l.mois_facture, l.numero_lot, l.nb_factures, l.nb_rejets
+ORDER BY taux_rejet_pct DESC, mois, l.numero_lot
+LIMIT 15
+--------------
+
++---------+------------+-------------+-----------+----------------+------------------+
+| mois    | numero_lot | nb_factures | nb_rejets | taux_rejet_pct | motifs           |
++---------+------------+-------------+-----------+----------------+------------------+
+| 2026-11 |          9 |        1867 |       133 |           6.65 | CONTRAT_SUSPENDU |
+| 2026-10 |          9 |        1871 |       129 |           6.45 | CONTRAT_SUSPENDU |
+| 2026-12 |          9 |        1874 |       126 |           6.30 | CONTRAT_SUSPENDU |
+| 2026-11 |          6 |        4695 |       305 |           6.10 | CONTRAT_SUSPENDU |
+| 2026-11 |          8 |        4697 |       303 |           6.06 | CONTRAT_SUSPENDU |
+| 2026-11 |          3 |        4698 |       302 |           6.04 | CONTRAT_SUSPENDU |
+| 2026-11 |          7 |        4698 |       302 |           6.04 | CONTRAT_SUSPENDU |
+| 2026-11 |          2 |        4699 |       301 |           6.02 | CONTRAT_SUSPENDU |
+| 2026-11 |          1 |        4701 |       299 |           5.98 | CONTRAT_SUSPENDU |
+| 2026-11 |          5 |        4701 |       299 |           5.98 | CONTRAT_SUSPENDU |
+| 2026-11 |          4 |        4703 |       297 |           5.94 | CONTRAT_SUSPENDU |
+| 2026-10 |          6 |        4712 |       288 |           5.76 | CONTRAT_SUSPENDU |
+| 2026-10 |          3 |        4714 |       286 |           5.72 | CONTRAT_SUSPENDU |
+| 2026-10 |          7 |        4714 |       286 |           5.72 | CONTRAT_SUSPENDU |
+| 2026-10 |          8 |        4714 |       286 |           5.72 | CONTRAT_SUSPENDU |
++---------+------------+-------------+-----------+----------------+------------------+
+15 rows in set
+
+--------------
+SELECT ct.numero_contrat, a.nom, a.prenom, a.telephone,
+       co.date_coupure, co.motif,
+       SUM(f.montant_ttc - IFNULL(p.paye, 0)) AS montant_a_regler
+FROM coupure co
+JOIN contrat ct ON ct.id_contrat = co.id_contrat
+JOIN abonne a   ON a.id_abonne   = ct.id_abonne
+JOIN facture f  ON f.id_contrat  = ct.id_contrat AND f.statut = 'IMPAYEE'
+LEFT JOIN (SELECT id_facture, SUM(montant) AS paye
+           FROM paiement GROUP BY id_facture) p ON p.id_facture = f.id_facture
+WHERE co.date_retablissement IS NULL
+GROUP BY co.id_coupure, ct.numero_contrat, a.nom, a.prenom, a.telephone, co.date_coupure, co.motif
+ORDER BY montant_a_regler DESC
+LIMIT 15
+--------------
+
++----------------+---------+--------+-----------+--------------+----------------------+------------------+
+| numero_contrat | nom     | prenom | telephone | date_coupure | motif                | montant_a_regler |
++----------------+---------+--------+-----------+--------------+----------------------+------------------+
+| CTR001707      | Tchoupo | Carine | 690001707 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR001407      | Tchoupo | Carine | 690001407 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR003507      | Tchoupo | Carine | 690003507 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR004407      | Tchoupo | Carine | 690004407 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR002007      | Tchoupo | Carine | 690002007 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR003207      | Tchoupo | Carine | 690003207 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR002907      | Tchoupo | Carine | 690002907 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR000807      | Tchoupo | Carine | 690000807 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR001107      | Tchoupo | Carine | 690001107 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR000207      | Tchoupo | Carine | 690000207 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR005607      | Tchoupo | Carine | 690005607 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR000507      | Tchoupo | Carine | 690000507 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR004707      | Tchoupo | Carine | 690004707 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR005007      | Tchoupo | Carine | 690005007 | 2026-09-15   | 2 factures impayées  |         31285.23 |
+| CTR003807      | Tchoupo | Carine | 690003807 | 2026-09-15   | 2 factures impayées  |         31285.23 |
++----------------+---------+--------+-----------+--------------+----------------------+------------------+
+15 rows in set
+
+--------------
+SELECT DATE_FORMAT(date_paiement, '%Y-%m') AS mois,
+       COUNT(*) AS nb_paiements,
+       SUM(CASE WHEN mode_paiement = 'MOBILE_MONEY' THEN montant ELSE 0 END) AS mobile_money,
+       SUM(CASE WHEN mode_paiement = 'ESPECES'      THEN montant ELSE 0 END) AS especes,
+       SUM(CASE WHEN mode_paiement = 'VIREMENT'     THEN montant ELSE 0 END) AS virement,
+       SUM(CASE WHEN mode_paiement = 'CHEQUE'       THEN montant ELSE 0 END) AS cheque,
+       SUM(montant) AS total
+FROM paiement
+GROUP BY mois
+ORDER BY mois
+--------------
+
++---------+--------------+--------------+-------------+-------------+-------------+--------------+
+| mois    | nb_paiements | mobile_money | especes     | virement    | cheque      | total        |
++---------+--------------+--------------+-------------+-------------+-------------+--------------+
+| 2026-01 |        36960 | 121660542.20 | 67108382.31 | 55550150.14 | 56585357.19 | 300904431.84 |
+| 2026-02 |        36960 | 121241868.07 | 53563337.41 | 69476559.71 | 56515247.39 | 300797012.58 |
+| 2026-03 |        47041 | 155481091.01 | 84304803.52 | 71651163.19 | 85804745.20 | 397241802.92 |
+| 2026-04 |        40319 | 137381191.30 | 53704458.94 | 70692311.39 | 68628215.89 | 330406177.52 |
+| 2026-05 |        43680 | 136319465.35 | 80436537.14 | 70745264.34 | 67875520.14 | 355376786.97 |
+| 2026-06 |        40080 | 136753095.50 | 54897328.00 | 68342228.86 | 67293953.54 | 327286605.90 |
+| 2026-07 |        41669 | 129440171.55 | 78151990.90 | 65435665.21 | 64734060.42 | 337761888.08 |
+| 2026-08 |        39811 | 129308216.96 | 64588218.54 | 64186482.83 | 64379867.94 | 322462786.27 |
+| 2026-09 |        38119 | 128186365.99 | 51284789.59 | 64312693.30 | 64309252.94 | 308093101.82 |
+| 2026-10 |        41189 | 128305298.37 | 77436926.70 | 64774909.22 | 64543430.22 | 335060564.51 |
+| 2026-11 |        39070 | 127654620.21 | 66797568.47 | 63719773.68 | 64012633.74 | 322184596.10 |
+| 2026-12 |         6316 |  12803230.61 | 12797496.07 | 12779586.24 | 12717762.75 |  51098075.67 |
++---------+--------------+--------------+-------------+-------------+-------------+--------------+
+12 rows in set
+
+--------------
+SELECT ag.nom_agence,
+       COUNT(*) AS nb_contrats,
+       SUM(NOT EXISTS (SELECT 1 FROM facture f
+                       WHERE f.id_contrat = ct.id_contrat
+                         AND f.statut IN ('IMPAYEE', 'PARTIELLE'))) AS bons_payeurs,
+       ROUND(100 * SUM(NOT EXISTS (SELECT 1 FROM facture f
+                                   WHERE f.id_contrat = ct.id_contrat
+                                     AND f.statut IN ('IMPAYEE', 'PARTIELLE'))) / COUNT(*), 1) AS pct_bons_payeurs
+FROM contrat ct
+JOIN compteur c  ON c.id_compteur = ct.id_compteur
+JOIN tournee  t  ON t.id_tournee  = c.id_tournee
+JOIN agence   ag ON ag.id_agence  = t.id_agence
+GROUP BY ag.nom_agence
+ORDER BY pct_bons_payeurs DESC
+--------------
+
++----------------------------+-------------+--------------+------------------+
+| nom_agence                 | nb_contrats | bons_payeurs | pct_bons_payeurs |
++----------------------------+-------------+--------------+------------------+
+| Agence Douala Bonanjo      |        4200 |         3220 |             76.7 |
+| Agence Douala Ndokoti      |        4200 |         3221 |             76.7 |
+| Agence Bafoussam Centre    |        4200 |         3209 |             76.4 |
+| Agence Limbé Down Beach    |        4200 |         3208 |             76.4 |
+| Agence Douala Bonamoussadi |        4200 |         3198 |             76.1 |
+| Agence Yaoundé Mvog-Mbi    |        4200 |         3175 |             75.6 |
+| Agence Douala Akwa         |        4200 |         3168 |             75.4 |
+| Agence Garoua Centre       |        4200 |         3158 |             75.2 |
+| Agence Yaoundé Bastos      |        4200 |         3157 |             75.2 |
+| Agence Yaoundé Biyem-Assi  |        4200 |         2866 |             68.2 |
++----------------------------+-------------+--------------+------------------+
+10 rows in set
+
+Bye

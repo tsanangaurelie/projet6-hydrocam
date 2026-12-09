@@ -1,0 +1,105 @@
+--------------
+SET @f   := (SELECT MAX(id_facture) FROM facture WHERE mois_facture = '2026-12-01' AND statut = 'EMISE')
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SET @ttc := (SELECT montant_ttc FROM facture WHERE id_facture = @f)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT @f AS facture_de_test, @ttc AS montant_ttc
+--------------
+
++-----------------+-------------+
+| facture_de_test | montant_ttc |
++-----------------+-------------+
+|          810785 |    15940.74 |
++-----------------+-------------+
+1 row in set
+
+--------------
+CALL sp_enregistrer_paiement(@f, @ttc + 1000, 'ESPECES', CONCAT('TEST-TROP-', @f), '2026-12-09')
+--------------
+
+ERROR 1644 (45000) at line 21: Paiement refusé : montant supérieur au reste à payer
+--------------
+SELECT COUNT(*) AS paiements_apres_refus FROM paiement WHERE id_facture = @f
+--------------
+
++-----------------------+
+| paiements_apres_refus |
++-----------------------+
+|                     0 |
++-----------------------+
+1 row in set
+
+--------------
+CALL sp_enregistrer_paiement(@f, ROUND(@ttc / 2, 2), 'MOBILE_MONEY', CONCAT('TEST-1-', @f), '2026-12-09')
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT statut FROM facture WHERE id_facture = @f
+--------------
+
++-----------+
+| statut    |
++-----------+
+| PARTIELLE |
++-----------+
+1 row in set
+
+--------------
+CALL sp_enregistrer_paiement(@f, @ttc - ROUND(@ttc / 2, 2), 'MOBILE_MONEY', CONCAT('TEST-2-', @f), '2026-12-09')
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT statut FROM facture WHERE id_facture = @f
+--------------
+
++--------+
+| statut |
++--------+
+| PAYEE  |
++--------+
+1 row in set
+
+--------------
+CALL sp_enregistrer_paiement(@f, 100, 'ESPECES', CONCAT('TEST-3-', @f), '2026-12-09')
+--------------
+
+ERROR 1644 (45000) at line 31: Paiement refusé : facture déjà réglée ou annulée
+--------------
+SELECT id_paiement, montant, reference FROM paiement WHERE id_facture = @f
+--------------
+
++-------------+---------+---------------+
+| id_paiement | montant | reference     |
++-------------+---------+---------------+
+|      722998 | 7970.37 | TEST-1-810785 |
+|      722999 | 7970.37 | TEST-2-810785 |
++-------------+---------+---------------+
+2 rows in set
+
+--------------
+SELECT COUNT(*) AS lots_incoherents
+FROM lot_facturation l
+WHERE l.statut = 'TERMINE'
+  AND l.nb_factures <> (SELECT COUNT(*) FROM facture f WHERE f.id_lot = l.id_lot)
+--------------
+
++------------------+
+| lots_incoherents |
++------------------+
+|                0 |
++------------------+
+1 row in set
+
+Bye

@@ -1,0 +1,46 @@
+--------------
+SELECT CURRENT_USER() AS compte, CURRENT_ROLE() AS role_actif
+--------------
+
++----------------------+-------------------------+
+| compte               | role_actif              |
++----------------------+-------------------------+
+| consultant@localhost | `role_consultation`@`%` |
++----------------------+-------------------------+
+1 row in set
+
+--------------
+SELECT a.numero_abonne, a.nom, f.mois_facture, f.montant_ttc, f.statut
+FROM abonne a
+JOIN contrat ct ON ct.id_abonne = a.id_abonne
+JOIN facture f  ON f.id_contrat = ct.id_contrat
+WHERE a.numero_abonne = 'AB000007'
+ORDER BY f.mois_facture DESC
+LIMIT 3
+--------------
+
++---------------+-----------+--------------+-------------+---------+
+| numero_abonne | nom       | mois_facture | montant_ttc | statut  |
++---------------+-----------+--------------+-------------+---------+
+| AB000007      | Djoumessi | 2026-09-01   |     7924.16 | IMPAYEE |
+| AB000007      | Djoumessi | 2026-08-01   |     7924.16 | IMPAYEE |
+| AB000007      | Djoumessi | 2026-07-01   |     7924.16 | IMPAYEE |
++---------------+-----------+--------------+-------------+---------+
+3 rows in set
+
+--------------
+UPDATE facture SET statut = 'PAYEE' WHERE id_facture = 1
+--------------
+
+ERROR 1142 (42000) at line 19: UPDATE command denied to user 'consultant'@'localhost' for table 'facture'
+--------------
+SELECT COUNT(*) FROM releve
+--------------
+
+ERROR 1142 (42000) at line 22: SELECT command denied to user 'consultant'@'localhost' for table 'releve'
+--------------
+CALL sp_facturer_mois('2026-12-01', 5000)
+--------------
+
+ERROR 1370 (42000) at line 25: execute command denied to user 'consultant'@'localhost' for routine 'hydrocam.sp_facturer_mois'
+Bye

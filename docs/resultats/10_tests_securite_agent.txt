@@ -1,0 +1,46 @@
+--------------
+SELECT CURRENT_USER() AS compte, CURRENT_ROLE() AS role_actif
+--------------
+
++-------------------------+------------------------+
+| compte                  | role_actif             |
++-------------------------+------------------------+
+| agent_facture@localhost | `role_facturation`@`%` |
++-------------------------+------------------------+
+1 row in set
+
+--------------
+SELECT COUNT(*) AS nb_releves FROM releve
+--------------
+
++------------+
+| nb_releves |
++------------+
+|    1007958 |
++------------+
+1 row in set
+
+--------------
+CALL sp_detecter_anomalies('2026-12-01')
+--------------
+
+Empty set
+
+Query OK, 0 rows affected
+
+--------------
+DELETE FROM paiement WHERE id_paiement = 1
+--------------
+
+ERROR 1142 (42000) at line 16: DELETE command denied to user 'agent_facture'@'localhost' for table 'paiement'
+--------------
+UPDATE tranche_tarif SET prix_m3 = 0 WHERE id_tranche = 1
+--------------
+
+ERROR 1142 (42000) at line 19: UPDATE command denied to user 'agent_facture'@'localhost' for table 'tranche_tarif'
+--------------
+DROP TABLE journal_rejet
+--------------
+
+ERROR 1142 (42000) at line 22: DROP command denied to user 'agent_facture'@'localhost' for table 'journal_rejet'
+Bye

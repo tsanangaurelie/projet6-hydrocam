@@ -1,0 +1,55 @@
+--------------
+DO SLEEP(2)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT id_facture, montant_ttc INTO @f, @ttc
+FROM facture
+WHERE mois_facture = '2026-12-01' AND statut = 'EMISE'
+ORDER BY id_facture DESC
+LIMIT 1
+--------------
+
+Query OK, 1 row affected
+
+--------------
+SELECT NOW(6) AS debut_session_B, @f AS facture, @ttc AS montant
+--------------
+
++----------------------------+---------+---------+
+| debut_session_B            | facture | montant |
++----------------------------+---------+---------+
+| 2026-12-09 09:50:02.628869 |  810780 | 8425.01 |
++----------------------------+---------+---------+
+1 row in set
+
+--------------
+CALL sp_enregistrer_paiement(@f, @ttc, 'MOBILE_MONEY', CONCAT('CONC-B-', @f), '2026-12-09')
+--------------
+
+ERROR 1644 (45000) at line 20: Paiement refusé : facture déjà réglée ou annulée
+--------------
+SELECT NOW(6) AS fin_session_B
+--------------
+
++----------------------------+
+| fin_session_B              |
++----------------------------+
+| 2026-12-09 09:50:08.090279 |
++----------------------------+
+1 row in set
+
+--------------
+SELECT reference, montant FROM paiement WHERE id_facture = @f
+--------------
+
++---------------+---------+
+| reference     | montant |
++---------------+---------+
+| CONC-A-810780 | 8425.01 |
++---------------+---------+
+1 row in set
+
+Bye

@@ -1,0 +1,2 @@
+ERROR 1419 (HY000) at line 341: You do not have the SUPER privilege and binary logging is enabled (you *might* want to use the less safe log_bin_trust_function_creators variable)
+ERROR 1419 (HY000) at line 645: You do not have the SUPER privilege and binary logging is enabled (you *might* want to use the less safe log_bin_trust_function_creators variable)

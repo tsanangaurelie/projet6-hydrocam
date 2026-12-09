@@ -1,0 +1,78 @@
+--------------
+SELECT id_facture INTO @f
+FROM facture
+WHERE mois_facture = '2026-12-01' AND statut = 'EMISE'
+ORDER BY id_facture DESC
+LIMIT 1
+--------------
+
+Query OK, 1 row affected
+
+--------------
+SELECT NOW(6) AS debut_session_A, @f AS facture
+--------------
+
++----------------------------+---------+
+| debut_session_A            | facture |
++----------------------------+---------+
+| 2026-12-09 09:50:00.078586 |  810780 |
++----------------------------+---------+
+1 row in set
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT id_facture, montant_ttc, statut FROM facture WHERE id_facture = @f FOR UPDATE
+--------------
+
++------------+-------------+--------+
+| id_facture | montant_ttc | statut |
++------------+-------------+--------+
+|     810780 |     8425.01 | EMISE  |
++------------+-------------+--------+
+1 row in set
+
+--------------
+DO SLEEP(8)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+INSERT INTO paiement (date_paiement, montant, mode_paiement, reference, id_facture)
+SELECT '2026-12-09', montant_ttc, 'ESPECES', CONCAT('CONC-A-', id_facture), id_facture
+FROM facture WHERE id_facture = @f
+--------------
+
+Query OK, 1 row affected
+Records: 1  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE facture SET statut = 'PAYEE' WHERE id_facture = @f
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+COMMIT
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT NOW(6) AS fin_session_A
+--------------
+
++----------------------------+
+| fin_session_A              |
++----------------------------+
+| 2026-12-09 09:50:08.090007 |
++----------------------------+
+1 row in set
+
+Bye

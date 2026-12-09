@@ -1,0 +1,96 @@
+--------------
+SET @c := (SELECT MIN(id_contrat) FROM contrat WHERE statut = 'ACTIF')
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT @c AS contrat_de_test,
+       (SELECT statut FROM facture WHERE id_contrat = @c AND mois_facture = '2026-12-01') AS facture_dec_avant
+--------------
+
++-----------------+-------------------+
+| contrat_de_test | facture_dec_avant |
++-----------------+-------------------+
+|               1 | EMISE             |
++-----------------+-------------------+
+1 row in set
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+UPDATE facture SET statut = 'IMPAYEE' WHERE id_contrat = @c AND mois_facture = '2026-12-01'
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+INSERT INTO coupure (date_coupure, motif, id_contrat) VALUES ('2026-12-09', 'TEST ROLLBACK', @c)
+--------------
+
+Query OK, 1 row affected
+
+--------------
+UPDATE contrat SET statut = 'SUSPENDU' WHERE id_contrat = @c
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+SELECT statut AS contrat_pendant_transaction FROM contrat WHERE id_contrat = @c
+--------------
+
++-----------------------------+
+| contrat_pendant_transaction |
++-----------------------------+
+| SUSPENDU                    |
++-----------------------------+
+1 row in set
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT statut AS contrat_apres_rollback FROM contrat WHERE id_contrat = @c
+--------------
+
++------------------------+
+| contrat_apres_rollback |
++------------------------+
+| ACTIF                  |
++------------------------+
+1 row in set
+
+--------------
+SELECT statut AS facture_dec_apres_rollback FROM facture
+WHERE id_contrat = @c AND mois_facture = '2026-12-01'
+--------------
+
++----------------------------+
+| facture_dec_apres_rollback |
++----------------------------+
+| EMISE                      |
++----------------------------+
+1 row in set
+
+--------------
+SELECT COUNT(*) AS coupures_de_test FROM coupure WHERE motif = 'TEST ROLLBACK'
+--------------
+
++------------------+
+| coupures_de_test |
++------------------+
+|                0 |
++------------------+
+1 row in set
+
+Bye
